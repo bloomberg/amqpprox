@@ -149,7 +149,7 @@ class EventSourceSignal : public EventSourceSignalBase {
      * no-op if the identifier is not a registered subscription.
      * \param id the id of the subscription
      */
-    virtual void desubscribe(uint64_t id)
+    virtual void desubscribe(uint64_t id) override
     {
         std::lock_guard<std::mutex> lg(d_mutex);
         d_subscribers.erase(id);

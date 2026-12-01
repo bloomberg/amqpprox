@@ -29,9 +29,11 @@ using namespace testing;
 namespace {
 struct MockLimiterClock : public LimiterClock {
     virtual ~MockLimiterClock() override = default;
-    MOCK_METHOD0(now,
-                 std::chrono::time_point<std::chrono::steady_clock,
-                                         std::chrono::milliseconds>());
+    MOCK_METHOD((std::chrono::time_point<std::chrono::steady_clock,
+                                         std::chrono::milliseconds>),
+                now,
+                (),
+                (override));
 };
 
 class MockFixedWindowConnectionRateLimiter

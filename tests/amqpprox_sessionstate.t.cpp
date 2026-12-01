@@ -30,14 +30,16 @@ namespace {
 
 class MockHostnameMapper : public HostnameMapper {
   public:
-    MOCK_METHOD2(
+    MOCK_METHOD(
+        void,
         prime,
-        void(boost::asio::io_context &ioContext,
-             const std::initializer_list<boost::asio::ip::tcp::endpoint>
-                 endpoint));
-    MOCK_CONST_METHOD1(
-        mapToHostname,
-        std::string(const boost::asio::ip::tcp::endpoint &endpoint));
+        (boost::asio::io_context & ioContext,
+         const std::initializer_list<boost::asio::ip::tcp::endpoint> endpoint),
+        (override));
+    MOCK_METHOD(std::string,
+                mapToHostname,
+                (const boost::asio::ip::tcp::endpoint &endpoint),
+                (const, override));
 };
 
 }
