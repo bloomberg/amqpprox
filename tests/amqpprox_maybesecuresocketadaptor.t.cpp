@@ -57,19 +57,25 @@ class MockSocket : public SocketInterface {
     MockSocket(DummyIoContext &, DummyTlsContext &) { instance = this; };
     typedef int executor_type;
 
-    MOCK_METHOD2(
+    MOCK_METHOD(
+        void,
         async_read_some,
-        void(boost::asio::null_buffers,
-             std::function<void(const boost::system::error_code &, size_t)>));
+        (boost::asio::null_buffers,
+         std::function<void(const boost::system::error_code &, size_t)>),
+        (override));
 
-    MOCK_METHOD2(
+    MOCK_METHOD(
+        void,
         async_read_some,
-        void(boost::asio::mutable_buffers_1,
-             std::function<void(const boost::system::error_code &, size_t)>));
+        (boost::asio::mutable_buffers_1,
+         std::function<void(const boost::system::error_code &, size_t)>),
+        (override));
 
-    MOCK_METHOD2(read_some,
-                 size_t(const boost::asio::mutable_buffers_1 &,
-                        boost::system::error_code &));
+    MOCK_METHOD(size_t,
+                read_some,
+                (const boost::asio::mutable_buffers_1 &,
+                 boost::system::error_code &),
+                (override));
 
     MockSocket &next_layer() { return *this; }
 };
@@ -97,15 +103,20 @@ class MockTimer : public TimerInterface {
     static MockTimer *instance;
     MockTimer(int &) { instance = this; };
 
-    MOCK_METHOD0(cancel, void());
-    MOCK_METHOD1(expires_at,
-                 size_t(const std::chrono::steady_clock::time_point &));
-    MOCK_METHOD0(expiry, std::chrono::steady_clock::time_point());
-    MOCK_METHOD1(expires_after,
-                 size_t(const std::chrono::steady_clock::duration &));
-    MOCK_METHOD1(
-        async_wait,
-        void(std::function<void(const boost::system::error_code &error)>));
+    MOCK_METHOD(void, cancel, (), (override));
+    MOCK_METHOD(size_t,
+                expires_at,
+                (const std::chrono::steady_clock::time_point &),
+                (override));
+    MOCK_METHOD(std::chrono::steady_clock::time_point, expiry, (), (override));
+    MOCK_METHOD(size_t,
+                expires_after,
+                (const std::chrono::steady_clock::duration &),
+                (override));
+    MOCK_METHOD(void,
+                async_wait,
+                (std::function<void(const boost::system::error_code &error)>),
+                (override));
 };
 
 MockTimer  *MockTimer::instance  = nullptr;

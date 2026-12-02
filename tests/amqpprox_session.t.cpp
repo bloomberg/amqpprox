@@ -102,19 +102,23 @@ void PrintTo(const TestSocketState::Func &, std::ostream *stream)
 struct SelectorMock : public ConnectionSelectorInterface {
     virtual ~SelectorMock() {}
 
-    MOCK_METHOD2(
-        acquireConnection,
-        SessionState::ConnectionStatus(std::shared_ptr<ConnectionManager> *,
-                                       const SessionState &));
+    MOCK_METHOD(SessionState::ConnectionStatus,
+                acquireConnection,
+                (std::shared_ptr<ConnectionManager> *, const SessionState &),
+                (override));
 };
 
 struct HostnameMapperMock : public HostnameMapper {
-    MOCK_METHOD2(prime,
-                 void(boost::asio::io_context &,
-                      std::initializer_list<boost::asio::ip::tcp::endpoint>));
+    MOCK_METHOD(void,
+                prime,
+                (boost::asio::io_context &,
+                 std::initializer_list<boost::asio::ip::tcp::endpoint>),
+                (override));
 
-    MOCK_CONST_METHOD1(mapToHostname,
-                       std::string(const boost::asio::ip::tcp::endpoint &));
+    MOCK_METHOD(std::string,
+                mapToHostname,
+                (const boost::asio::ip::tcp::endpoint &),
+                (const, override));
 };
 
 struct AuthInterceptInterfaceMock : public AuthInterceptInterface {
@@ -125,10 +129,12 @@ struct AuthInterceptInterfaceMock : public AuthInterceptInterface {
     {
     }
 
-    MOCK_CONST_METHOD1(print, void(std::ostream &));
-    MOCK_METHOD2(authenticate,
-                 void(const authproto::AuthRequest,
-                      const AuthInterceptInterface::ReceiveResponseCb &));
+    MOCK_METHOD(void, print, (std::ostream &), (const, override));
+    MOCK_METHOD(void,
+                authenticate,
+                (const authproto::AuthRequest,
+                 const AuthInterceptInterface::ReceiveResponseCb &),
+                (override));
 };
 
 boost::asio::ip::tcp::endpoint makeEndpoint(const std::string &str,
