@@ -8,7 +8,6 @@ const publisherSet = require('./publishers').publisherSet;
 const statSender = require('./stats').statSender;
 const testUtil = require('./testutil');
 const util = require('util');
-const wait = require('amqp-connection-manager/lib/helpers').wait;
 
 var controlPath = "/tmp/amqpprox";
 var startupTime = Date.now();

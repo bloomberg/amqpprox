@@ -1,6 +1,5 @@
 const amqp = require('amqp-connection-manager');
 const testUtil = require('./testutil');
-const wait = require('amqp-connection-manager/lib/helpers').wait;
 
 exports.failedConnectionSet = function (specs) {
     var id = 0;
@@ -24,6 +23,10 @@ exports.failedConnectionSet = function (specs) {
         connection.on('connect', function() {
             testUtil.testFailure("Unexpectedly connected for ",
                                  "failedConnectionSet: ", id);
+        });
+
+        connection.on('connectFailed', function(params) {
+            // Expected to hit here
         });
 
         connection.on('disconnect', function(params) {
