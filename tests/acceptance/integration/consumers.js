@@ -1,6 +1,5 @@
 const amqp = require('amqp-connection-manager');
 const testUtil = require('./testutil');
-const wait = require('amqp-connection-manager/lib/helpers').wait;
 
 exports.consumerSet = function (matchFunction, specs, expectingDisconnects) {
     var consumers = [];
@@ -62,6 +61,10 @@ exports.consumerSet = function (matchFunction, specs, expectingDisconnects) {
                     channel.consume(queueName, onMessage)
                 ]);
             }
+        });
+
+        channelWrapper.on('error', function(err) {
+            console.log('Channel error for consumer: ', consumerId, ' ', err);
         });
 
         channelWrapper.waitForConnect()

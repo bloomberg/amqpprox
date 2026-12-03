@@ -1,6 +1,5 @@
 const amqp = require('amqp-connection-manager');
 const testUtil = require('./testutil');
-const wait = require('amqp-connection-manager/lib/helpers').wait;
 
 exports.publisherSet = function (startupTime,
                                  specs,
@@ -72,6 +71,10 @@ exports.publisherSet = function (startupTime,
             }
         });
 
+        channelWrapper.on('error', function(err) {
+            console.log('Channel error for publisher: ', publisherId, ' ', err);
+        });
+
         console.log('Reinit messageIndex');
         var messageIndex = 0;
         // Send messages until someone hits CTRL-C or something goes wrong...
@@ -85,7 +88,7 @@ exports.publisherSet = function (startupTime,
                     startupTime:startupTime
                 })
             .then(function() {
-                return wait(waitTime);
+                return testUtil.wait(waitTime);
             })
             .then(function() {
                 return sendMessage();

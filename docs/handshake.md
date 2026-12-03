@@ -76,4 +76,9 @@ After `Connection.OpenOk` is sent by `RabbitMQ`, this frame and all further traf
 
 1. Connection.Secure/SecureOK are not supported by `amqpprox`
 
+2. `amqpprox` advertises `channel_max` of 2047 and forwards the client's
+   `Connection.TuneOk` unchanged, so the broker must be configured to allow it:
+   `channel_max` of `0` (no limit) or at least 2047. RabbitMQ 4.4 lowered its
+   default to 256, which rejects the handshake.
+
  > Authentication using PLAIN is passed through to the destination broker. TLS authentication (terminated at the proxy) can be configured as well. See `docs/tls.md`

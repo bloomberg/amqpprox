@@ -29,7 +29,7 @@ use anyhow::Result;
 use bytes::BytesMut;
 use futures::SinkExt;
 use futures::StreamExt;
-use rustls_pemfile::{certs, pkcs8_private_keys};
+use rustls_pemfile::{certs, private_key};
 use std::fs::File;
 use std::io;
 use std::io::BufReader;
@@ -40,20 +40,18 @@ use std::sync::Arc;
 use tokio::io::AsyncReadExt;
 use tokio::net::TcpListener;
 use tokio::net::TcpSocket;
-use tokio_rustls::rustls::{self, Certificate, PrivateKey};
+use tokio_rustls::rustls;
+use tokio_rustls::rustls::pki_types::{CertificateDer, PrivateKeyDer};
 use tokio_rustls::TlsAcceptor;
 use AMQPFrame::{Heartbeat, Method};
 
-fn load_certs(path: &Path) -> io::Result<Vec<Certificate>> {
-    certs(&mut BufReader::new(File::open(path)?))
-        .map_err(|_| io::Error::new(io::ErrorKind::InvalidInput, "invalid cert"))
-        .map(|mut certs| certs.drain(..).map(Certificate).collect())
+fn load_certs(path: &Path) -> io::Result<Vec<CertificateDer<'static>>> {
+    certs(&mut BufReader::new(File::open(path)?)).collect()
 }
 
-fn load_keys(path: &Path) -> io::Result<Vec<PrivateKey>> {
-    pkcs8_private_keys(&mut BufReader::new(File::open(path)?))
-        .map_err(|_| io::Error::new(io::ErrorKind::InvalidInput, "invalid key"))
-        .map(|mut keys| keys.drain(..).map(PrivateKey).collect())
+fn load_key(path: &Path) -> io::Result<PrivateKeyDer<'static>> {
+    private_key(&mut BufReader::new(File::open(path)?))?
+        .ok_or_else(|| io::Error::new(io::ErrorKind::InvalidInput, "no private key found"))
 }
 
 #[derive(thiserror::Error, Debug)]
@@ -81,7 +79,7 @@ impl tokio_util::codec::Decoder for AMQPCodec {
     type Error = AMQPCodecError;
     fn decode(&mut self, src: &mut BytesMut) -> Result<Option<Self::Item>, Self::Error> {
         log::trace!("Attempt decode from: {} bytes", src.len());
-        let (consumed, res) = match amq_protocol::frame::parse_frame(src) {
+        let (consumed, res) = match amq_protocol::frame::parse_frame(&src[..]) {
             Ok((consumed, frame)) => (src.len() - consumed.len(), Ok(Some(frame))),
             Err(e) => {
                 if e.is_incomplete() {
@@ -271,14 +269,13 @@ pub async fn process_connection<
 
 pub fn create_tls_acceptor(cert_chain: &Path, key: &Path) -> Result<TlsAcceptor> {
     let certs = load_certs(cert_chain)?;
-    let mut keys = load_keys(key)?;
+    let key = load_key(key)?;
 
-    log::info!("{:?} {:?}", certs, keys);
+    log::info!("Loaded {} certificates from {:?}", certs.len(), cert_chain);
 
     let config = rustls::ServerConfig::builder()
-        .with_safe_defaults()
         .with_no_client_auth()
-        .with_single_cert(certs, keys.remove(0))
+        .with_single_cert(certs, key)
         .map_err(|err| io::Error::new(io::ErrorKind::InvalidInput, err))?;
 
     Ok(TlsAcceptor::from(Arc::new(config)))

@@ -1,3 +1,9 @@
+exports.wait = function (timeInMs) {
+    return new Promise(function (resolve) {
+        setTimeout(resolve, timeInMs);
+    });
+};
+
 exports.testFailure = function (reason) {
     console.log("Test failed because: ", reason);
     process.exit(1);
