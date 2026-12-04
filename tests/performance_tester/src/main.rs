@@ -16,14 +16,15 @@
 
 use anyhow::Result;
 use clap::Parser;
+use rand::Rng;
 use std::net::SocketAddr;
 use std::path::PathBuf;
+use std::sync::Arc;
 use std::time::Duration;
 use std::time::Instant;
 use tokio::runtime::Builder;
 
 mod async_client;
-mod client;
 mod server;
 
 #[derive(Debug, Parser, Clone)]
@@ -56,7 +57,7 @@ struct PerfTesterOpts {
         default_value_t = 50,
         help = "Max AMQP clients which can run in parallel"
     )]
-    max_threads: usize,
+    concurrency: usize,
 
     #[clap(long, help = "IP Address/port for the dummy AMQP server to listen on")]
     listen_address: SocketAddr,
@@ -77,9 +78,6 @@ struct PerfTesterOpts {
     )]
     routing_key: String,
 
-    #[clap(long, help = "Run async client")]
-    async_client: bool,
-
     #[clap(
         long,
         default_value_t = 0,
@@ -99,7 +97,6 @@ fn main() -> Result<()> {
     {
         let runtime = Builder::new_multi_thread()
             .enable_all()
-            .max_blocking_threads(opts.max_threads)
             .build()
             .unwrap();
 
@@ -123,8 +120,11 @@ fn main() -> Result<()> {
                 .await
                 .unwrap();
 
+            let limit = Arc::new(tokio::sync::Semaphore::new(opts.concurrency));
+
             let mut handles = Vec::new();
             for _ in 0..opts.clients {
+                let limit = limit.clone();
                 let address = opts.address.clone();
                 let message_size = opts.message_size;
                 let num_messages = opts.num_messages;
@@ -132,32 +132,27 @@ fn main() -> Result<()> {
                 let publish_wait_ms = opts.publish_wait_ms;
                 let delay_start_ms = opts.delay_start_ms;
 
-                if opts.async_client {
-                    let handle = tokio::task::spawn(async move {
-                        crate::async_client::run_async_client(
-                            address,
-                            message_size,
-                            num_messages,
-                            &routing_key,
-                            publish_wait_ms,
-                            delay_start_ms,
-                        )
+                let handle = tokio::task::spawn(async move {
+                    // Stagger before taking a permit
+                    let start_delay = rand::rng().random_range(0..=delay_start_ms);
+                    tokio::time::sleep(Duration::from_millis(start_delay)).await;
+
+                    let _permit = limit
+                        .acquire()
                         .await
-                        .map_err(|_| anyhow::anyhow!("Client failed"))
-                    });
-                    handles.push(handle);
-                } else {
-                    let handle = tokio::task::spawn_blocking(move || {
-                        crate::client::run_sync_client(
-                            address,
-                            message_size,
-                            num_messages,
-                            &routing_key,
-                            publish_wait_ms,
-                        )
-                    });
-                    handles.push(handle);
-                }
+                        .map_err(|_| anyhow::anyhow!("Client limit closed"))?;
+
+                    crate::async_client::run_async_client(
+                        address,
+                        message_size,
+                        num_messages,
+                        &routing_key,
+                        publish_wait_ms,
+                    )
+                    .await
+                    .map_err(|_| anyhow::anyhow!("Client failed"))
+                });
+                handles.push(handle);
             }
 
             for handle in handles {

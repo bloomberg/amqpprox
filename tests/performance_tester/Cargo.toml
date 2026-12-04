@@ -10,7 +10,7 @@ edition = "2021"
 tokio = { version = "1.17.0", features = ["full"] }
 tokio-util = { version = "0.7", features = ["codec"] }
 
-amq-protocol = { version = "7.2.3", features = ["rustls"], default_features=false }
+amq-protocol = { version = "10.9.0", default-features = false }
 anyhow = "1.0"
 thiserror = "2.0"
 clap = { version = "4.6.7", features = ["derive"] }
@@ -19,16 +19,9 @@ log = "0.4"
 bytes = "1.0"
 futures = "0.3"
 rustls-pemfile = "2.2.0"
-# Use ring to match lapin
 tokio-rustls = { version = "0.26.6", default-features = false, features = ["ring", "tls12", "logging"] }
-amiquip = { version = "0.4", default-features = false }
 
 rand = "0.9"
 
-# Begin required for lapin
-lapin = "2.1.1"
-tokio-executor-trait = "2.1.0"
-tokio-reactor-trait = "1.1.0"
-executor-trait = "*"
-
-# End required for lapin
+# Test client, no TLS needed
+lapin = { version = "4.13.0", default-features = false, features = ["tokio"] }

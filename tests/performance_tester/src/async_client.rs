@@ -16,10 +16,6 @@
 
 use lapin::{options::*, BasicProperties, Connection, ConnectionProperties, Result};
 
-use tokio_executor_trait;
-
-use rand::Rng;
-
 /// Start an AMQP client connecting to address, sending num_messages of message_size.
 pub(crate) async fn run_async_client(
     address: String,
@@ -27,17 +23,8 @@ pub(crate) async fn run_async_client(
     num_messages: usize,
     routing_key: &str,
     publish_wait_ms: u64,
-    delay_start_ms: u64,
 ) -> Result<()> {
-    let start_delay = rand::thread_rng().gen_range(0..=delay_start_ms);
-
-    tokio::time::sleep(tokio::time::Duration::from_millis(start_delay)).await;
-
-    let options = ConnectionProperties::default()
-        .with_executor(tokio_executor_trait::Tokio::current())
-        .with_reactor(tokio_reactor_trait::Tokio);
-
-    let conn = Connection::connect(&address, options).await?;
+    let conn = Connection::connect(&address, ConnectionProperties::default()).await?;
 
     let channel = conn.create_channel().await?;
 
@@ -52,8 +39,8 @@ pub(crate) async fn run_async_client(
 
         let _confirm = channel
             .basic_publish(
-                "",
-                routing_key,
+                "".into(),
+                routing_key.into(),
                 BasicPublishOptions::default(),
                 &arr,
                 BasicProperties::default(),
@@ -66,7 +53,7 @@ pub(crate) async fn run_async_client(
         count += 1;
     }
 
-    let _ = conn.close(200, "Closing").await;
+    let _ = conn.close(200, "Closing".into()).await;
 
     Ok(())
 }

@@ -1,6 +1,6 @@
 const fs = require('fs');
 const spawn = require('child_process').spawn;
-const spawnSync = require('cross-spawn').spawn;
+const spawnSync = require('child_process').spawnSync;
 const testUtil = require('./testutil');
 
 var proxyProcess = undefined;
