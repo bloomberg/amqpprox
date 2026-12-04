@@ -62,7 +62,7 @@ def amqpprox():
     instance.kill()
 
 
-def run_perf_test_command(amqpprox_url, message_size, num_messages, max_threads, clients):
+def run_perf_test_command(amqpprox_url, message_size, num_messages, concurrency, clients):
     port = 19305
     env = os.environ.copy()
     env["RUST_LOG"] = "info"
@@ -82,8 +82,8 @@ def run_perf_test_command(amqpprox_url, message_size, num_messages, max_threads,
             str(message_size),
             "--num-messages",
             str(num_messages),
-            "--max-threads",
-            str(max_threads),
+            "--concurrency",
+            str(concurrency),
             "--clients",
             str(clients)
         ],
@@ -92,4 +92,4 @@ def run_perf_test_command(amqpprox_url, message_size, num_messages, max_threads,
 
 
 def test_100_clients(amqpprox):
-    assert run_perf_test_command(amqpprox, message_size=100, num_messages=1, max_threads=10, clients=100).returncode == 0
+    assert run_perf_test_command(amqpprox, message_size=100, num_messages=1, concurrency=10, clients=100).returncode == 0

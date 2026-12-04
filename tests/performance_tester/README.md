@@ -39,7 +39,7 @@ OPTIONS:
         --listen-key <LISTEN_KEY>
             TLS key used by the dummy AMQP server. Must be the appropriate key for the provided cert
 
-        --max-threads <MAX_THREADS>
+        --concurrency <CONCURRENCY>
             Max AMQP clients which can run in parallel [default: 50]
 
         --message-size <MESSAGE_SIZE>
@@ -70,7 +70,7 @@ It's important to build `amqpprox_perf_tester` in release mode, especially for t
 
 Run the perf tester with parameters which minimise the work required per connection, such as:
 ```
-$ RUST_LOG=warn cargo run --release -- --address amqp://<amqpprox host>:30672 --listen-address 0.0.0.0:5672 --clients 100000 --max-threads 100 --message-size 1 --num-messages 1
+$ RUST_LOG=warn cargo run --release -- --address amqp://<amqpprox host>:30672 --listen-address 0.0.0.0:5672 --clients 100000 --concurrency 100 --message-size 1 --num-messages 1
 100000 clients and 100000KB in 91.034013869seconds
 1857.9424459252837 connections/second, 0.0018579424459252835 MB/second
 ```
@@ -84,7 +84,7 @@ Just like connection throughput testing but with paramters which exercise more, 
 rather than connections.
 
 ```
-$ RUST_LOG=warn cargo run --release -- --address amqp://<amqpprox host>:30672 --listen-address 0.0.0.0:5672 --clients 10 --max-threads 10 --message-size 10000000 --num-messages 50
+$ RUST_LOG=warn cargo run --release -- --address amqp://<amqpprox host>:30672 --listen-address 0.0.0.0:5672 --clients 10 --concurrency 10 --message-size 10000000 --num-messages 50
 10 clients and 5000000000KB in 9.054987161seconds
 1.1043637966788278 connections/second, 552.1818983394139 MB/second
 ```
@@ -131,7 +131,7 @@ Running `amqpprox_perf_tester` with `--listen-cert <> --listen-key` tells the du
 
 An example run, against an amqpprox instance configured as above:
 ```
-RUST_LOG=warn cargo run --release -- --address amqp://<amqpprox host>:30672/ --listen-address 0.0.0.0:5671 --message-size 1 --num-messages 1 --clients 50000 --max-threads 300 --listen-cert cert.pem --listen-key key.pem
+RUST_LOG=warn cargo run --release -- --address amqp://<amqpprox host>:30672/ --listen-address 0.0.0.0:5671 --message-size 1 --num-messages 1 --clients 50000 --concurrency 300 --listen-cert cert.pem --listen-key key.pem
 50000 clients and 50000KB in 50.811844034seconds
 984.0225433767613 connections/second, 0.0009840225433767613 MB/second
 ```
@@ -140,7 +140,7 @@ RUST_LOG=warn cargo run --release -- --address amqp://<amqpprox host>:30672/ --l
 
 
 ```
-RUST_LOG=warn cargo run --release -- --address amqp://<amqpprox host>:30672/ --listen-address 0.0.0.0:5671 --clients 10 --max-threads 10 --message-size 10000000 --num-messages 100 --listen-cert cert.pem --listen-key key.pem
+RUST_LOG=warn cargo run --release -- --address amqp://<amqpprox host>:30672/ --listen-address 0.0.0.0:5671 --clients 10 --concurrency 10 --message-size 10000000 --num-messages 100 --listen-cert cert.pem --listen-key key.pem
 10 clients and 10000000000KB in 15.120871009seconds
 0.6613375640892619 connections/second, 661.337564089262 MB/second
 ```

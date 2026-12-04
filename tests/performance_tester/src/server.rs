@@ -256,10 +256,9 @@ pub async fn process_connection<
                 let selectok = Method(channel, AMQPClass::Confirm(selectok_method));
                 framed.send(selectok).await?;
             }
-            Ok(Heartbeat(channel)) => {
-                log::debug!("Heartbeat received: {channel}");
-                let reply = Heartbeat(channel);
-                framed.send(reply).await?;
+            Ok(Heartbeat) => {
+                log::debug!("Heartbeat received");
+                framed.send(Heartbeat).await?;
             }
             _ => {}
         }
