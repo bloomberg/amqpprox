@@ -123,7 +123,7 @@ class TestSocketState {
 
   private:
     struct Step {
-        int               d_produceIndex{0};
+        std::size_t       d_produceIndex{0};
         std::vector<Item> d_produce;
         std::vector<Item> d_record;
         Validator         d_validator;
