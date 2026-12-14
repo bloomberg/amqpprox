@@ -39,7 +39,7 @@ void logCipherSuites(boost::asio::ssl::context &context, std::ostream &os)
     STACK_OF(SSL_CIPHER) *ciphers = context.native_handle()->cipher_list;
 #endif
 
-    for (size_t i = 0; i < sk_SSL_CIPHER_num(ciphers); i++) {
+    for (int i = 0; i < sk_SSL_CIPHER_num(ciphers); i++) {
         const SSL_CIPHER *cipher = sk_SSL_CIPHER_value(ciphers, i);
 
         os << SSL_CIPHER_get_name(cipher) << "\n";
