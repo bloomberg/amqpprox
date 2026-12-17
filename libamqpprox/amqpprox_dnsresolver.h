@@ -179,10 +179,9 @@ void DNSResolver::resolve(std::string_view       query_host,
                           std::string_view       query_service,
                           const ResolveCallback &callback)
 {
-    using endpointIt = boost::asio::ip::tcp::resolver::iterator;
-    std::string                           host    = std::string(query_host);
-    std::string                           service = std::string(query_service);
-    boost::asio::ip::tcp::resolver::query query(host, service);
+    using results_type  = boost::asio::ip::tcp::resolver::results_type;
+    std::string host    = std::string(query_host);
+    std::string service = std::string(query_service);
 
     {
         std::lock_guard lg(d_cacheLock);
@@ -192,7 +191,7 @@ void DNSResolver::resolve(std::string_view       query_host,
             boost::system::error_code ec;
             std::vector<TcpEndpoint>  result = it->second;
             auto cb = [callback, ec, result] { callback(ec, result); };
-            d_ioContext.post(cb);
+            boost::asio::post(d_ioContext, cb);
             return;
         }
     }
@@ -203,7 +202,7 @@ void DNSResolver::resolve(std::string_view       query_host,
         LOG_TRACE << "Returning " << vec.size()
                   << " overriden values with ec = " << ec;
         auto cb = [callback, ec, vec] { callback(ec, vec); };
-        d_ioContext.post(cb);
+        boost::asio::post(d_ioContext, cb);
 
         if (!ec) {
             setCachedResolution(host, service, std::move(vec));
@@ -214,12 +213,10 @@ void DNSResolver::resolve(std::string_view       query_host,
 
     auto resolveCb =
         [this, host, service, callback](const boost::system::error_code &ec,
-                                        endpointIt endpoint) {
+                                        const results_type &results) {
             std::vector<TcpEndpoint> endpoints;
-            endpointIt               end;
-            while (endpoint != end) {
-                endpoints.push_back(*endpoint);
-                ++endpoint;
+            for (const auto &entry : results) {
+                endpoints.push_back(entry.endpoint());
             }
 
             callback(ec, endpoints);
@@ -229,7 +226,7 @@ void DNSResolver::resolve(std::string_view       query_host,
             }
         };
 
-    d_resolver.async_resolve(query, resolveCb);
+    d_resolver.async_resolve(host, service, resolveCb);
 }
 
 }

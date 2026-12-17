@@ -64,10 +64,10 @@ StatsDPublisher::StatsDPublisher(boost::asio::io_context *ioContext,
 : d_socket(*ioContext,
            boost::asio::ip::udp::endpoint(boost::asio::ip::udp::v4(), 0))
 {
-    boost::asio::ip::udp::resolver        resolver(*ioContext);
-    boost::asio::ip::udp::resolver::query query(
+    boost::asio::ip::udp::resolver resolver(*ioContext);
+    auto                           results = resolver.resolve(
         boost::asio::ip::udp::v4(), host, std::to_string(port));
-    d_statsdEndpoint = *resolver.resolve(query);
+    d_statsdEndpoint = *results.begin();
 }
 
 void StatsDPublisher::sendMetric(const std::string &metric)

@@ -661,7 +661,7 @@ void Session::disconnect(bool forcible)
         auto self(shared_from_this());
         d_sessionState.setDisconnected(
             SessionState::DisconnectType::DISCONNECTED_PROXY);
-        d_ioContext.dispatch([this, self] {
+        boost::asio::dispatch(d_ioContext, [this, self] {
             BOOST_LOG_SCOPED_THREAD_ATTR(
                 "Vhost",
                 boost::log::attributes::constant<std::string>(
@@ -683,7 +683,7 @@ void Session::disconnect(bool forcible)
 void Session::backendDisconnect()
 {
     auto self(shared_from_this());
-    d_ioContext.dispatch([this, self] {
+    boost::asio::dispatch(d_ioContext, [this, self] {
         BOOST_LOG_SCOPED_THREAD_ATTR(
             "Vhost",
             boost::log::attributes::constant<std::string>(

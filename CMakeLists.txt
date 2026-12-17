@@ -20,6 +20,8 @@ enable_testing()
 
 include("${BUILD_FLAVOUR_DIR}/main.pre.cmake")
 
+add_compile_definitions(BOOST_ASIO_NO_DEPRECATED)
+
 # Find threads
 find_package(Threads)
 

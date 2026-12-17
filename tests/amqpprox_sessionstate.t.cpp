@@ -55,8 +55,8 @@ TEST(SessionState, noHostnameMapper)
     auto port = 42;
 
     s.setEgress(ioContext,
-                ip::tcp::endpoint(ip::address::from_string(ip1), port),
-                ip::tcp::endpoint(ip::address::from_string(ip2), port));
+                ip::tcp::endpoint(ip::make_address(ip1), port),
+                ip::tcp::endpoint(ip::make_address(ip2), port));
 
     auto egress = s.getEgress();
     EXPECT_EQ(ip1, s.hostname(egress.first));
@@ -76,8 +76,8 @@ TEST(SessionState, hostnameMapper)
 
     EXPECT_CALL(*m, prime(_, _)).Times(1);
     s.setEgress(ioContext,
-                ip::tcp::endpoint(ip::address::from_string(ip1), port),
-                ip::tcp::endpoint(ip::address::from_string(ip2), port));
+                ip::tcp::endpoint(ip::make_address(ip1), port),
+                ip::tcp::endpoint(ip::make_address(ip2), port));
 
     EXPECT_CALL(*m, mapToHostname(_))
         .WillOnce(Return(ip1))
