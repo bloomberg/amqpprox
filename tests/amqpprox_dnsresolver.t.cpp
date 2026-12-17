@@ -23,7 +23,6 @@
 
 using Bloomberg::amqpprox::DNSResolver;
 using TcpEndpoint = boost::asio::ip::tcp::endpoint;
-using IpAddress   = boost::asio::ip::address;
 using namespace testing;
 
 TEST(DNSResolver, Breathing)
@@ -52,8 +51,9 @@ struct MockDnsResolver {
 
 TEST(DNSResolver, Override_And_Return)
 {
-    auto local_ipv6 = TcpEndpoint(IpAddress::from_string("::1"), 5672);
-    auto local_ipv4 = TcpEndpoint(IpAddress::from_string("127.0.0.1"), 5672);
+    auto local_ipv6 = TcpEndpoint(boost::asio::ip::make_address("::1"), 5672);
+    auto local_ipv4 =
+        TcpEndpoint(boost::asio::ip::make_address("127.0.0.1"), 5672);
     std::vector<TcpEndpoint> resolveResult;
     resolveResult.push_back(local_ipv6);
     resolveResult.push_back(local_ipv4);
@@ -90,8 +90,9 @@ TEST(DNSResolver, Override_And_Return)
 
 TEST(DNSResolver, Cache_Removes_Multiple_Resolutions)
 {
-    auto local_ipv6 = TcpEndpoint(IpAddress::from_string("::1"), 5672);
-    auto local_ipv4 = TcpEndpoint(IpAddress::from_string("127.0.0.1"), 5672);
+    auto local_ipv6 = TcpEndpoint(boost::asio::ip::make_address("::1"), 5672);
+    auto local_ipv4 =
+        TcpEndpoint(boost::asio::ip::make_address("127.0.0.1"), 5672);
     std::vector<TcpEndpoint> resolveResult;
     resolveResult.push_back(local_ipv6);
     resolveResult.push_back(local_ipv4);
@@ -134,8 +135,9 @@ TEST(DNSResolver, Multiple_Resolutions_Needed_After_Cache_Cleanup)
 {
     using namespace std::chrono_literals;
 
-    auto local_ipv6 = TcpEndpoint(IpAddress::from_string("::1"), 5672);
-    auto local_ipv4 = TcpEndpoint(IpAddress::from_string("127.0.0.1"), 5672);
+    auto local_ipv6 = TcpEndpoint(boost::asio::ip::make_address("::1"), 5672);
+    auto local_ipv4 =
+        TcpEndpoint(boost::asio::ip::make_address("127.0.0.1"), 5672);
     std::vector<TcpEndpoint> resolveResult;
     resolveResult.push_back(local_ipv6);
     resolveResult.push_back(local_ipv4);
@@ -182,13 +184,14 @@ TEST(DNSResolver, Multiple_Resolutions_Needed_After_Cache_Cleanup)
 
 TEST(DNSResolver, Independent_Resolutions_Get_Cached_Indpendently)
 {
-    auto local_ipv6 = TcpEndpoint(IpAddress::from_string("::1"), 5672);
-    auto local_ipv4 = TcpEndpoint(IpAddress::from_string("127.0.0.1"), 5672);
+    auto local_ipv6 = TcpEndpoint(boost::asio::ip::make_address("::1"), 5672);
+    auto local_ipv4 =
+        TcpEndpoint(boost::asio::ip::make_address("127.0.0.1"), 5672);
     std::vector<TcpEndpoint> resolveResult1;
     resolveResult1.push_back(local_ipv6);
     resolveResult1.push_back(local_ipv4);
 
-    auto ip2 = TcpEndpoint(IpAddress::from_string("127.1.1.1"), 5673);
+    auto ip2 = TcpEndpoint(boost::asio::ip::make_address("127.1.1.1"), 5673);
     std::vector<TcpEndpoint> resolveResult2;
     resolveResult2.push_back(ip2);
 
@@ -242,8 +245,9 @@ TEST(DNSResolver, Independent_Resolutions_Get_Cached_Indpendently)
 
 TEST(DNSResolver, No_Underlying_Call_When_Cached)
 {
-    auto local_ipv6 = TcpEndpoint(IpAddress::from_string("::1"), 5672);
-    auto local_ipv4 = TcpEndpoint(IpAddress::from_string("127.0.0.1"), 5672);
+    auto local_ipv6 = TcpEndpoint(boost::asio::ip::make_address("::1"), 5672);
+    auto local_ipv4 =
+        TcpEndpoint(boost::asio::ip::make_address("127.0.0.1"), 5672);
     std::vector<TcpEndpoint> resolveResult1;
     resolveResult1.push_back(local_ipv6);
     resolveResult1.push_back(local_ipv4);
@@ -279,8 +283,9 @@ TEST(DNSResolver, No_Underlying_Call_When_Cached)
 
 TEST(DNSResolver, Cache_Clear_Means_Multiple_Resolutions)
 {
-    auto local_ipv6 = TcpEndpoint(IpAddress::from_string("::1"), 5672);
-    auto local_ipv4 = TcpEndpoint(IpAddress::from_string("127.0.0.1"), 5672);
+    auto local_ipv6 = TcpEndpoint(boost::asio::ip::make_address("::1"), 5672);
+    auto local_ipv4 =
+        TcpEndpoint(boost::asio::ip::make_address("127.0.0.1"), 5672);
     std::vector<TcpEndpoint> resolveResult;
     resolveResult.push_back(local_ipv6);
     resolveResult.push_back(local_ipv4);
@@ -322,7 +327,8 @@ TEST(DNSResolver, Cache_Clear_Means_Multiple_Resolutions)
 
 TEST(DNSResolver, Real_Resolver_For_IP)
 {
-    auto local_ipv4 = TcpEndpoint(IpAddress::from_string("127.0.0.1"), 5672);
+    auto local_ipv4 =
+        TcpEndpoint(boost::asio::ip::make_address("127.0.0.1"), 5672);
     std::vector<TcpEndpoint> resolveResult;
     resolveResult.push_back(local_ipv4);
 

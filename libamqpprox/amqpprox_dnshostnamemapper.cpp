@@ -63,7 +63,7 @@ void DNSHostnameMapper::prime(
         }
 
         boost::upgrade_to_unique_lock<boost::shared_mutex> uniqueLock(lock);
-        d_hostnameMap.insert({address, destination->host_name()});
+        d_hostnameMap.insert({address, destination.begin()->host_name()});
     }
 }
 
