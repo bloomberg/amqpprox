@@ -40,12 +40,12 @@ class SocketInterface {
                                        size_t numBytes)> handler) = 0;
 
     virtual void
-    async_read_some(boost::asio::mutable_buffers_1,
+    async_read_some(boost::asio::mutable_buffer,
                     std::function<void(const boost::system::error_code &error,
                                        size_t numBytes)> handler) = 0;
 
-    virtual size_t read_some(const boost::asio::mutable_buffers_1 &buffer,
-                             boost::system::error_code            &error) = 0;
+    virtual size_t read_some(const boost::asio::mutable_buffer &buffer,
+                             boost::system::error_code         &error) = 0;
 
     virtual ~SocketInterface() {};
 };
@@ -67,13 +67,13 @@ class MockSocket : public SocketInterface {
     MOCK_METHOD(
         void,
         async_read_some,
-        (boost::asio::mutable_buffers_1,
+        (boost::asio::mutable_buffer,
          std::function<void(const boost::system::error_code &, size_t)>),
         (override));
 
     MOCK_METHOD(size_t,
                 read_some,
-                (const boost::asio::mutable_buffers_1 &,
+                (const boost::asio::mutable_buffer &,
                  boost::system::error_code &),
                 (override));
 
@@ -162,7 +162,7 @@ TEST(MaybeSecureSocketAdaptorDataRateLimit, LimitEventuallyHit)
 
     std::vector<uint8_t> data;
     data.resize(128);
-    boost::asio::mutable_buffers_1 buffer(&data, 128);
+    boost::asio::mutable_buffer buffer(&data, 128);
 
     {
         // this will be invoked because we definitely haven't hit the limit yet
@@ -251,7 +251,7 @@ TEST(MaybeSecureSocketAdaptorDataRateLimit, TimerHandlerLifetimes)
 
         std::vector<uint8_t> data;
         data.resize(128);
-        boost::asio::mutable_buffers_1 buffer(&data, 128);
+        boost::asio::mutable_buffer buffer(&data, 128);
 
         {
             // this will be invoked because we definitely haven't hit the limit

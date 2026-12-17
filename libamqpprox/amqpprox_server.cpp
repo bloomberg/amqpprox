@@ -28,6 +28,7 @@
 #include <boost/asio/ssl/context.hpp>
 #include <openssl/opensslv.h>
 
+#include <chrono>
 #include <iostream>
 #include <memory>
 
@@ -66,7 +67,7 @@ Server::Server(ConnectionSelectorInterface *selector,
 : d_ioContext()
 , d_ingressTlsContext(boost::asio::ssl::context::tlsv12)
 , d_egressTlsContext(boost::asio::ssl::context::tlsv12)
-, d_timer(d_ioContext, boost::posix_time::time_duration(0, 0, 10, 0))
+, d_timer(d_ioContext, std::chrono::seconds(10))
 , d_sessions()
 , d_deletingSessions()
 , d_listeningSockets()
@@ -129,7 +130,7 @@ void Server::stop()
 
 void Server::startListening(int port, bool secure)
 {
-    d_ioContext.dispatch([this, port, secure] {
+    boost::asio::dispatch(d_ioContext, [this, port, secure] {
         {
             std::lock_guard<std::mutex> lg(d_mutex);
             auto                        it = d_listeningSockets.find(port);
@@ -143,7 +144,7 @@ void Server::startListening(int port, bool secure)
             acceptor.open(local_endpoint.protocol());
             acceptor.set_option(boost::asio::socket_base::reuse_address(true));
             acceptor.bind(local_endpoint);
-            acceptor.listen(boost::asio::socket_base::max_connections);
+            acceptor.listen(boost::asio::socket_base::max_listen_connections);
             d_listeningSockets.emplace(port, std::move(acceptor));
         }
 
@@ -153,7 +154,7 @@ void Server::startListening(int port, bool secure)
 
 void Server::stopListening(int port)
 {
-    d_ioContext.dispatch([this, port] {
+    boost::asio::dispatch(d_ioContext, [this, port] {
         std::lock_guard<std::mutex> lg(d_mutex);
         auto                        it = d_listeningSockets.find(port);
         if (it != d_listeningSockets.end()) {
@@ -178,7 +179,7 @@ void Server::stopAllListening()
 
 void Server::timer()
 {
-    d_timer.expires_from_now(boost::posix_time::time_duration(0, 0, 10, 0));
+    d_timer.expires_after(std::chrono::seconds(10));
     d_timer.async_wait([this](const boost::system::error_code &) {
         doTimer();
         timer();
@@ -258,7 +259,7 @@ void Server::clearDefunctSessions()
     std::unordered_set<SessionPtr> deletionCopy(d_deletingSessions);
     d_deletingSessions.clear();
 
-    d_ioContext.post([this, deletionCopy]() mutable {
+    boost::asio::post(d_ioContext, [this, deletionCopy]() mutable {
         // Here we **post** onto the io loop so as to avoid recursively locking
         // the mutex. Although the mutex guards no data from this mutable
         // lambda, we use it to ensure the posted event does not occur before

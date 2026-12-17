@@ -141,7 +141,7 @@ boost::asio::ip::tcp::endpoint makeEndpoint(const std::string &str,
                                             uint16_t           port)
 {
     return boost::asio::ip::tcp::endpoint(
-        boost::asio::ip::address_v4::from_string(str), port);
+        boost::asio::ip::make_address_v4(str), port);
 }
 
 class SessionTest : public ::testing::Test {
@@ -927,14 +927,14 @@ struct MockDnsResolver {
 TEST_F(SessionTest, Connect_Multiple_Dns)
 {
     using TcpEndpoint = boost::asio::ip::tcp::endpoint;
-    using IpAddress   = boost::asio::ip::address;
 
     // Set up the only backend to resolve to two different addresses. This will
     // then be told to fail the first at connect and go onto the second
     std::vector<TcpEndpoint> resolveResult;
-    resolveResult.push_back(TcpEndpoint(IpAddress::from_string("::1"), 5672));
     resolveResult.push_back(
-        TcpEndpoint(IpAddress::from_string("127.0.0.1"), 5672));
+        TcpEndpoint(boost::asio::ip::make_address("::1"), 5672));
+    resolveResult.push_back(
+        TcpEndpoint(boost::asio::ip::make_address("127.0.0.1"), 5672));
 
     boost::system::error_code goodErrorCode;
     MockDnsResolver           mockDns;
@@ -1053,12 +1053,12 @@ TEST_F(SessionTest, Failover_Dns_Failure)
     //  - Backend 3 will succeed
 
     using TcpEndpoint = boost::asio::ip::tcp::endpoint;
-    using IpAddress   = boost::asio::ip::address;
 
     std::vector<TcpEndpoint> resolveResult;
-    resolveResult.push_back(TcpEndpoint(IpAddress::from_string("::1"), 5672));
     resolveResult.push_back(
-        TcpEndpoint(IpAddress::from_string("127.0.0.1"), 5672));
+        TcpEndpoint(boost::asio::ip::make_address("::1"), 5672));
+    resolveResult.push_back(
+        TcpEndpoint(boost::asio::ip::make_address("127.0.0.1"), 5672));
 
     boost::system::error_code goodErrorCode;
     MockDnsResolver           mockDns;

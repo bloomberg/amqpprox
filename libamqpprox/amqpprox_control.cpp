@@ -21,6 +21,7 @@
 
 #include <boost/algorithm/string.hpp>
 
+#include <chrono>
 #include <iostream>
 
 using boost::asio::local::stream_protocol;
@@ -191,9 +192,9 @@ void Control::scheduleRecurringEvent(
     const std::string                              &name,
     const std::function<bool(Control *, Server *)> &event)
 {
-    auto duration = boost::posix_time::milliseconds(intervalMs);
-    auto timer    = std::make_shared<boost::asio::deadline_timer>(d_ioContext);
-    timer->expires_from_now(duration);
+    auto duration = std::chrono::milliseconds(intervalMs);
+    auto timer    = std::make_shared<boost::asio::steady_timer>(d_ioContext);
+    timer->expires_after(duration);
     timer->async_wait([this, name, intervalMs, event, timer](
                           const boost::system::error_code &ec) {
         if (ec) {
