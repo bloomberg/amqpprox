@@ -21,7 +21,7 @@ futures = "0.3"
 rustls-pemfile = "2.2.0"
 tokio-rustls = { version = "0.26.6", default-features = false, features = ["ring", "tls12", "logging"] }
 
-rand = "0.9"
+rand = "0.10"
 
 # Test client, no TLS needed
 lapin = { version = "4.13.0", default-features = false, features = ["tokio"] }
