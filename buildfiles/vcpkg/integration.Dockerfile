@@ -30,7 +30,7 @@ COPY . /source
 WORKDIR /source
 RUN make setup && make init && make
 
-FROM rabbitmq:4.4.1@sha256:aa82e78ca0dfa59f4eeb9e8086ac7b5c8e0b31a7bb978d948c6d32756802fb27
+FROM rabbitmq:4.4.2@sha256:adbc4978c0a963c7318bae4ba862473c9ed50d0383c647d27ee22de5af5e13e8
 
 ENV DEBIAN_FRONTEND=noninteractive
 
