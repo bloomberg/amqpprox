@@ -78,17 +78,16 @@ void BackendControlCommand::handleCommand(const std::string & /* command */,
             std::string ip;
             if (!isDns) {
                 auto &ioContext = controlHandle->ioContext();
-                boost::asio::ip::tcp::resolver        resolver(ioContext);
-                boost::asio::ip::tcp::resolver::query q(host, "");
-                boost::system::error_code             ec;
-                auto it = resolver.resolve(q, ec);
+                boost::asio::ip::tcp::resolver resolver(ioContext);
+                boost::system::error_code      ec;
+                auto results = resolver.resolve(host, "", ec);
                 if (ec) {
                     output << "Failed to resolve '" << host
                            << "', error code: " << ec;
                     return;
                 }
 
-                ip = it->endpoint().address().to_string();
+                ip = results.begin()->endpoint().address().to_string();
             }
 
             bool isSendProxy = arg1 == Constants::sendProxy() ||
