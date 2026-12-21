@@ -4,7 +4,7 @@ FROM rust:1.100-slim-bookworm@sha256:7c7d4eb4d05b7781187a327809466cfddf29753f6de
 COPY tests/performance_tester /perf_tester
 RUN cargo build --release --locked --manifest-path /perf_tester/Cargo.toml
 
-FROM ubuntu:26.04@sha256:d66b366dac61b575bee2aef07e9c26e8070096fbe84a3d4d3eb0da069b5d76db AS amqpprox_build
+FROM ubuntu:26.04@sha256:a8417def3fc37c2d8cf513fe69ef871d415a45a27847779fae461c5047710edd AS amqpprox_build
 
 ENV DEBIAN_FRONTEND=noninteractive
 
