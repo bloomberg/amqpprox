@@ -42,8 +42,10 @@ Setting definitions
     [Arguments]    ${port}  ${file}
     Log  "[RabbitMQ] Setting definitions"
     ...  console=${LOG_CONSOLE}
-    Run Process  curl -s -u guest:guest -H "content-type:application/json" -X POST http://localhost:${port}/api/definitions -d \@${file}
+    ${result}=  Run Process  curl -sS --fail --retry 5 --retry-connrefused --retry-delay 1 -u guest:guest -H "content-type:application/json" -X POST http://localhost:${port}/api/definitions -d \@${file}
     ...          shell=True
+    Should Be Equal As Integers  ${result.rc}  0
+    ...  msg=Could not load definitions into the node on port ${port}. Without them the test vhosts do not exist and later connections hang rather than fail. curl said: ${result.stderr}
 
 Make admin user
     [Arguments]    ${nodename}

@@ -1,0 +1,29 @@
+{
+  "$schema": "https://raw.githubusercontent.com/microsoft/vcpkg-tool/main/docs/vcpkg.schema.json",
+  "name": "amqpprox",
+  "version": "1.0.0",
+  "description": "An AMQP 0.9.1 proxy server",
+  "homepage": "https://github.com/bloomberg/amqpprox",
+  "license": "Apache-2.0",
+  "dependencies": [
+    "boost-algorithm",
+    "boost-asio",
+    "boost-beast",
+    "boost-container-hash",
+    "boost-endian",
+    "boost-lexical-cast",
+    "boost-log",
+    "boost-pool",
+    "boost-program-options",
+    "boost-smart-ptr",
+    "boost-system",
+    "boost-thread",
+    "boost-timer",
+    "boost-tokenizer",
+    "boost-variant",
+    "gtest",
+    "openssl",
+    "protobuf"
+  ],
+  "builtin-baseline": "9eec002df1cd109f8f104cd966a763daf9751489"
+}

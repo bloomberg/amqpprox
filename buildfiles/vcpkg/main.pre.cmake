@@ -1,4 +1,4 @@
-message(STATUS "** Using conan build")
+message(STATUS "** Using vcpkg build")
 
 if(NOT CMAKE_BUILD_TYPE)
   set(CMAKE_BUILD_TYPE Release)
@@ -23,7 +23,8 @@ if (NOT "${COVERAGE}" STREQUAL "")
     set(CMAKE_LD_FLAGS "${CMAKE_LD_FLAGS} -fprofile-instr-generate -fcoverage-mapping")
 endif()
 
-find_package(Boost REQUIRED COMPONENTS log log_setup thread timer program_options)
+find_package(Boost REQUIRED COMPONENTS log log_setup system thread timer program_options)
 find_package(OpenSSL REQUIRED)
 find_package(GTest REQUIRED)
-find_package(protobuf REQUIRED)
+
+find_package(protobuf CONFIG REQUIRED)

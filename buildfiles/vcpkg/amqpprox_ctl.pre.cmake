@@ -1,0 +1,1 @@
+set(AMQPPROX_CTL_LIBS Boost::headers OpenSSL::SSL OpenSSL::Crypto ${CMAKE_THREAD_LIBS_INIT})
