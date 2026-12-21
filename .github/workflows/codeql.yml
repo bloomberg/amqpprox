@@ -2,7 +2,7 @@ name: CodeQL (C++ and Rust)
 
 # CodeQL default setup (configured in the repository settings) covers actions,
 # JavaScript and Python, but cannot analyse C++: it tries to autobuild, which
-# fails because the build needs Conan bootstrapping (`make setup`) first.
+# fails because the build needs vcpkg bootstrapping (`make setup`) first.
 #
 # This workflow analyses C++ and Rust with build-mode none instead. While
 # default setup is enabled, GitHub rejects code scanning uploads from
@@ -29,7 +29,7 @@ jobs:
       fail-fast: false
       matrix:
         # build-mode none extracts sources without compiling them, avoiding
-        # the Conan dependency build (boost etc.) on every run.
+        # the vcpkg dependency build (boost etc.) on every run.
         language: [ c-cpp, rust ]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

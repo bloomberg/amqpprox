@@ -10,14 +10,16 @@ test:
 build:
 	cd $(BUILDDIR) && make -j$(BUILD_PARALLELISM)
 
-setup: BUILD_FLAVOUR ?= conan
+setup: BUILD_FLAVOUR ?= vcpkg
 setup:
 	mkdir -p $(BUILDDIR)
 	/bin/echo -n "$(BUILD_FLAVOUR)" > $(BUILDDIR)/flavour
 	if test -x ./buildfiles/$(BUILD_FLAVOUR)/bootstrap; then ./buildfiles/$(BUILD_FLAVOUR)/bootstrap $(BUILDDIR) $(CUR_DIR); fi
 
+TOOLCHAIN_FILE ?= $(shell cat $(BUILDDIR)/toolchain 2>/dev/null)
+
 init:
-	cd $(BUILDDIR) && cmake -DCMAKE_TOOLCHAIN_FILE=conan_toolchain.cmake $(EXTRA_CMAKE_ARGS) $(CUR_DIR)
+	cd $(BUILDDIR) && cmake $(if $(TOOLCHAIN_FILE),-DCMAKE_TOOLCHAIN_FILE=$(TOOLCHAIN_FILE)) $(EXTRA_CMAKE_ARGS) $(CUR_DIR)
 
 clean:
 	cd $(BUILDDIR) && make clean
@@ -31,7 +33,7 @@ DOCKER_BUILDDIR ?= build/docker-$(DOCKER_IMAGE)
 DOCKER_ARGS ?= $(DOCKER_EXTRA_ARGS) -v $(CUR_DIR):/source -v $(CUR_DIR)/$(DOCKER_BUILDDIR):/build -it $(DOCKER_IMAGE)
 DOCKER_RUN ?= docker run $(DOCKER_ARGS)
 
-docker-setup: BUILD_FLAVOUR ?= conan
+docker-setup: BUILD_FLAVOUR ?= vcpkg
 docker-setup: BUILD_DOCKERFILE ?= buildfiles/$(BUILD_FLAVOUR)/Dockerfile
 docker-setup:
 	mkdir -p $(DOCKER_BUILDDIR)
@@ -50,7 +52,7 @@ docker-clean:
 docker-shell:
 	docker run --privileged $(DOCKER_ARGS) bash
 
-docker-integration-tests: BUILD_FLAVOUR ?= conan
+docker-integration-tests: BUILD_FLAVOUR ?= vcpkg
 docker-integration-tests: BUILD_DOCKERFILE ?= buildfiles/$(BUILD_FLAVOUR)/integration.Dockerfile
 docker-integration-tests:
 	docker build -t $(DOCKER_IMAGE) -f $(BUILD_DOCKERFILE) .

@@ -13,7 +13,10 @@ Each build system needs to present itself through a set of common
 hooks as listed below:
 
 1. `bootstrap`: An executable script called at set up time, it is not required
-   to be present.
+   to be present. It is passed the build directory and the source directory.
+   If the flavour needs cmake to be given a toolchain file, the bootstrap
+   writes its path to `<build directory>/toolchain` and `make init` picks it
+   up from there.
 2. `Dockerfile`: A Dockerfile for bringing up the buildsystem without any
    specific dependencies on the build machine. No ENTRYPOINT is required, but
    the Dockerfile must exist to allow docker based builds.

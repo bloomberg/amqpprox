@@ -1,0 +1,29 @@
+#!/bin/bash
+
+set -euo pipefail
+
+BUILDDIR="$(cd "$1" && pwd)"
+SOURCEDIR="$(cd "$2" && pwd)"
+
+echo "Build dir: ${BUILDDIR}"
+echo "Source dir: ${SOURCEDIR}"
+
+VCPKG_REPOSITORY="${VCPKG_REPOSITORY:-https://github.com/microsoft/vcpkg.git}"
+VCPKG_ROOT="${VCPKG_ROOT:-${BUILDDIR}/vcpkg}"
+
+if [ ! -d "${VCPKG_ROOT}/.git" ]; then
+    echo "Cloning vcpkg into ${VCPKG_ROOT}"
+    # Not a shallow clone: builtin-baseline is resolved out of the git history.
+    git clone "${VCPKG_REPOSITORY}" "${VCPKG_ROOT}"
+fi
+
+VCPKG_ROOT="$(cd "${VCPKG_ROOT}" && pwd)"
+
+if [ ! -x "${VCPKG_ROOT}/vcpkg" ]; then
+    echo "Bootstrapping vcpkg in ${VCPKG_ROOT}"
+    "${VCPKG_ROOT}/bootstrap-vcpkg.sh" -disableMetrics
+fi
+
+"${VCPKG_ROOT}/vcpkg" version
+
+echo -n "${VCPKG_ROOT}/scripts/buildsystems/vcpkg.cmake" > "${BUILDDIR}/toolchain"

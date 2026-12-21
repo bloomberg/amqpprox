@@ -14,7 +14,7 @@ updates:
         update-types: ["minor", "patch"]
 
   - package-ecosystem: "docker"
-    directory: "/buildfiles/conan"
+    directory: "/buildfiles/vcpkg"
     schedule:
       interval: "monthly"
     groups:
@@ -23,7 +23,7 @@ updates:
         update-types: ["minor", "patch"]
 
   - package-ecosystem: "pip"
-    directory: "/buildfiles/conan"
+    directory: "/buildfiles/vcpkg"
     schedule:
       interval: "monthly"
     cooldown:

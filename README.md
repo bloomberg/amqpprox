@@ -186,23 +186,26 @@ An AMQP 0.9.1 client can now connect to `vhost-example` on port 5673 and `amqppr
 
 ## Building
 
-The default build uses the Conan package manager, make, cmake and will require
-a C++17 compiler. These should be installed prior to doing the native build,
-and conan will download the other dependencies during setup.
+The default build uses the [vcpkg](https://vcpkg.io) package manager, make,
+cmake and will require a C++17 compiler. make, cmake and the compiler should be
+installed prior to doing the native build; vcpkg itself is installed by `make
+setup`, and it builds the other dependencies during initialisation.
 
 Once you have set up the build dependencies on your machine, the project should
 be buildable with the following commands:
 
-1. `make setup` - This will initialise your Conan environment and create the build
-   directory. It should only needs to be run the first time you are setting up
-   a build, except when bumping the dependency versions.
+1. `make setup` - This will install vcpkg and create the build directory. It
+   should only need to be run the first time you are setting up a build. Set
+   `VCPKG_ROOT` beforehand to reuse an existing vcpkg checkout instead.
 2. `make init` - This will do the cmake initialisation, so should be run when
-   changing the files included in the project, or the build system.
+   changing the files included in the project, or the build system. The first
+   run also builds the dependencies listed in `vcpkg.json`, which takes a
+   while; later runs reuse them.
 3. `make` - This will run an incremental build and unit-test
 
 We also provide Dockerfiles for building and running in an isolated
 environment, these are directly analogous to the above commands. If you don't
-wish to get Conan set up on your build machine, this can be an alternative
+wish to get vcpkg set up on your build machine, this can be an alternative
 quick way to get going.
 
 1. `make docker-setup`

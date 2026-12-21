@@ -51,10 +51,6 @@ target_link_libraries(amqpprox_tests LINK_PUBLIC
     authproto
     libamqpprox
     amqpprox_testapparatus
-    gtest
-    gmock
-    gtest_main
-    gmock_main
     ${AMQPPROX_TEST_LIBS})
 
 add_test(NAME Tests COMMAND $<TARGET_FILE:amqpprox_tests>)

@@ -1,4 +1,3 @@
--r requirements.in
 setuptools
 robotframework
 pika
