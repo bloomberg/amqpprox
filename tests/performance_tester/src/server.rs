@@ -198,7 +198,7 @@ pub async fn process_connection<
 
     log::info!("Handshake complete");
     while let Some(frame) = framed.next().await {
-        log::trace!("Received: {:?}", &frame);
+        log::trace!("Received: {:?}", frame);
         match frame {
             Ok(Method(channel, AMQPClass::Channel(channel::AMQPMethod::Open(channelmsg)))) => {
                 log::debug!("Set up channel: {} {:?}", channel, channelmsg);
@@ -233,7 +233,7 @@ pub async fn process_connection<
                 let declareok_method = queue::AMQPMethod::DeclareOk(queue::DeclareOk {
                     consumer_count: 0,
                     message_count: 0,
-                    queue: amq_protocol::types::ShortString::from(declaremsg.queue),
+                    queue: declaremsg.queue,
                 });
                 let declareok = Method(channel, AMQPClass::Queue(declareok_method));
                 framed.send(declareok).await?;
@@ -281,7 +281,7 @@ pub fn create_tls_acceptor(cert_chain: &Path, key: &Path) -> Result<TlsAcceptor>
 }
 
 pub async fn run_tls_server(address: SocketAddr, acceptor: TlsAcceptor) -> Result<()> {
-    log::info!("Listening on {:?}", &address);
+    log::info!("Listening on {:?}", address);
 
     let socket = TcpSocket::new_v4()?;
     socket.set_reuseaddr(true)?;
@@ -302,7 +302,7 @@ pub async fn run_tls_server(address: SocketAddr, acceptor: TlsAcceptor) -> Resul
 }
 
 pub async fn run_server(address: SocketAddr) -> Result<()> {
-    log::info!("Listening on {:?}", &address);
+    log::info!("Listening on {:?}", address);
     let listener = TcpListener::bind(address).await?;
 
     loop {
