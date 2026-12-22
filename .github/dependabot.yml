@@ -1,26 +1,31 @@
 # Keeps the hash/digest-pinned dependencies in this repository up to date.
-# Minor and patch updates are grouped per ecosystem; major updates are raised
-# as individual PRs so one breaking upgrade does not block the rest.
+# Use a single multi-ecosystem group.
 # See https://docs.github.com/code-security/dependabot/dependabot-version-updates
 version: 2
+
+multi-ecosystem-groups:
+  dependencies:
+    schedule:
+      interval: "monthly"
+
 updates:
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:
       interval: "monthly"
-    groups:
-      github-actions:
-        patterns: ["*"]
-        update-types: ["minor", "patch"]
+    cooldown:
+      default-days: 7
+    patterns: ["*"]
+    multi-ecosystem-group: "dependencies"
 
   - package-ecosystem: "docker"
     directory: "/buildfiles/vcpkg"
     schedule:
       interval: "monthly"
-    groups:
-      docker:
-        patterns: ["*"]
-        update-types: ["minor", "patch"]
+    cooldown:
+      default-days: 7
+    patterns: ["*"]
+    multi-ecosystem-group: "dependencies"
 
   - package-ecosystem: "pip"
     directory: "/buildfiles/vcpkg"
@@ -28,10 +33,8 @@ updates:
       interval: "monthly"
     cooldown:
       default-days: 7
-    groups:
-      pip:
-        patterns: ["*"]
-        update-types: ["minor", "patch"]
+    patterns: ["*"]
+    multi-ecosystem-group: "dependencies"
 
   - package-ecosystem: "cargo"
     directory: "/tests/performance_tester"
@@ -39,10 +42,8 @@ updates:
       interval: "monthly"
     cooldown:
       default-days: 7
-    groups:
-      cargo:
-        patterns: ["*"]
-        update-types: ["minor", "patch"]
+    patterns: ["*"]
+    multi-ecosystem-group: "dependencies"
 
   - package-ecosystem: "npm"
     directory: "/tests/acceptance/integration"
@@ -50,7 +51,5 @@ updates:
       interval: "monthly"
     cooldown:
       default-days: 7
-    groups:
-      npm:
-        patterns: ["*"]
-        update-types: ["minor", "patch"]
+    patterns: ["*"]
+    multi-ecosystem-group: "dependencies"
