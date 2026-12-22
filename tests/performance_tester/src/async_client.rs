@@ -28,8 +28,7 @@ pub(crate) async fn run_async_client(
 
     let channel = conn.create_channel().await?;
 
-    let mut arr = Vec::new();
-    arr.resize(message_size, 0);
+    let arr = vec![0u8; message_size];
 
     let mut count = 0;
     loop {
