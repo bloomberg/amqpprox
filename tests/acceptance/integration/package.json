@@ -11,6 +11,6 @@
   "private": true,
   "dependencies": {
     "amqp-connection-manager": "^5.0.1",
-    "amqplib": "^2.4.1"
+    "amqplib": "^2.4.4"
   }
 }
