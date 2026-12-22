@@ -16,7 +16,7 @@
 
 use anyhow::Result;
 use clap::Parser;
-use rand::Rng;
+use rand::RngExt;
 use std::net::SocketAddr;
 use std::path::PathBuf;
 use std::sync::Arc;
